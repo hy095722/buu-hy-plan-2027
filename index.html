@@ -206,6 +206,45 @@ body {
 .daily-title-box .section-title{margin:0;color:#172033}
 </style>
 
+
+<style id="dragon-ball-day-markers">
+.day-title-wrap{display:flex;align-items:center;gap:9px;min-width:0}
+.dragon-ball{
+  display:none;width:39px;height:39px;flex:0 0 39px;position:relative;
+  border-radius:50%;padding:5px;place-items:center;overflow:hidden;
+  border:1.5px solid rgba(255,245,180,.95);
+  background:radial-gradient(circle at 30% 24%,#fff9bd 0%,#ffd85a 17%,#f7a51a 52%,#d96708 100%);
+  box-shadow:inset -4px -5px 9px rgba(135,54,0,.28),inset 2px 2px 7px rgba(255,255,255,.8),0 0 13px rgba(255,164,35,.52);
+}
+body.dragon-theme .dragon-ball{display:grid}
+.dragon-ball::before{
+  content:"";position:absolute;left:6px;top:4px;width:12px;height:7px;
+  border-radius:50%;background:rgba(255,255,255,.72);filter:blur(1px);transform:rotate(-28deg)
+}
+.dragon-stars{
+  position:relative;z-index:1;width:100%;height:100%;display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));align-content:center;
+  justify-items:center;align-items:center;gap:0
+}
+.dragon-star{
+  color:#bd2518;font-size:8px;font-weight:950;line-height:1;
+  text-shadow:0 0 2px rgba(255,255,180,.65)
+}
+.dragon-ball-small{width:29px;height:29px;flex-basis:29px;padding:4px;margin:4px auto}
+.dragon-ball-small .dragon-star{font-size:6px}
+@media(max-width:680px){
+  .dragon-ball{width:34px;height:34px;flex-basis:34px}
+  .day-title-wrap{gap:7px}
+}
+@media(prefers-reduced-motion:no-preference){
+  body.dragon-theme .dragon-ball{animation:dragon-ball-glow 3.5s ease-in-out infinite}
+  @keyframes dragon-ball-glow{
+    0%,100%{filter:brightness(1);box-shadow:inset -4px -5px 9px rgba(135,54,0,.28),inset 2px 2px 7px rgba(255,255,255,.8),0 0 10px rgba(255,164,35,.4)}
+    50%{filter:brightness(1.12);box-shadow:inset -4px -5px 9px rgba(135,54,0,.24),inset 2px 2px 7px rgba(255,255,255,.9),0 0 18px rgba(255,190,55,.82)}
+  }
+}
+</style>
+
 </head>
 <body>
 <div class="wrap">
@@ -347,6 +386,25 @@ const schedule = [
   ["Weekly review","19:00–19:30","school"]
  ]}
 ];
+
+function makeDragonBall(starCount,small=false){
+ const ball=document.createElement("span");
+ ball.className="dragon-ball"+(small?" dragon-ball-small":"");
+ ball.setAttribute("role","img");
+ ball.setAttribute("aria-label",starCount+"-star Dragon Ball");
+ ball.title=starCount+"-Star Dragon Ball";
+ const stars=document.createElement("span");
+ stars.className="dragon-stars";
+ for(let i=0;i<starCount;i++){
+  const star=document.createElement("span");
+  star.className="dragon-star";
+  star.textContent="★";
+  stars.appendChild(star);
+ }
+ ball.appendChild(stars);
+ return ball;
+}
+
 const total=schedule.reduce((n,d)=>n+d.items.length,0);
 const storageKey="buu-hy-weekly-checklist-2027-v1";
 let completed={};
@@ -360,7 +418,8 @@ schedule.forEach((d,di)=>{
  const head=document.createElement("div");head.className="day-head";
  const title=document.createElement("div");title.className="day-name";title.textContent=d.day+" · "+weekDates[d.key];
  const count=document.createElement("div");count.className="day-count";count.id="count-"+d.key;
- head.append(title,count);card.append(head);
+ const titleWrap=document.createElement("div");titleWrap.className="day-title-wrap";titleWrap.append(title,makeDragonBall(di+1));
+ head.append(titleWrap,count);card.append(head);
  const body=document.createElement("div");body.className="day-body";
  const p=document.createElement("div");p.className="day-progress";
  const pText=document.createElement("span");pText.id="pct-"+d.key;
@@ -391,7 +450,7 @@ schedule.forEach((d,di)=>{
  const b=document.createElement("b");b.textContent=d.day.slice(0,3);
  const dateLabel=document.createElement("span");dateLabel.className="overview-date";dateLabel.textContent=weekDates[d.key];
  const s=document.createElement("span");s.id="ov-count-"+d.key;
- ov.append(b,dateLabel,s);overview.append(ov);
+ ov.append(b,makeDragonBall(di+1,true),dateLabel,s);overview.append(ov);
 });
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(completed))}catch(e){}}
 function update(){
@@ -441,6 +500,7 @@ const backgroundImages={
 };
 function applyBackground(choice,saveChoice=true){
  const selected=backgroundImages[choice] ? choice : "one-punch-man";
+ document.body.classList.toggle("dragon-theme",selected==="goku-dragon");
  document.body.style.backgroundImage='linear-gradient(rgba(7,18,48,.12),rgba(7,18,48,.18)),url("'+backgroundImages[selected]+'")';
  document.body.style.backgroundSize="cover";
  document.body.style.backgroundPosition="center top";
