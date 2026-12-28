@@ -245,6 +245,16 @@ body.dragon-theme .dragon-ball{display:grid}
 }
 </style>
 
+
+<style id="dragon-ball-day-alignment">
+.day-title-wrap{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.day-title-wrap .day-name{white-space:nowrap}
+.day-card-date{font-size:12px;color:var(--muted);font-weight:550;white-space:nowrap}
+.overview-day-title{display:flex;align-items:center;justify-content:center;gap:6px}
+.overview-day-title b{display:inline-block}
+.overview-day-title .dragon-ball-small{margin:0}
+</style>
+
 </head>
 <body>
 <div class="wrap">
@@ -416,9 +426,11 @@ const checks={};
 schedule.forEach((d,di)=>{
  const card=document.createElement("section");card.className="day-card";card.id="card-"+d.key;
  const head=document.createElement("div");head.className="day-head";
- const title=document.createElement("div");title.className="day-name";title.textContent=d.day+" · "+weekDates[d.key];
+ const title=document.createElement("div");title.className="day-name";title.textContent=d.day;
  const count=document.createElement("div");count.className="day-count";count.id="count-"+d.key;
- const titleWrap=document.createElement("div");titleWrap.className="day-title-wrap";titleWrap.append(title,makeDragonBall(di+1));
+ const titleWrap=document.createElement("div");titleWrap.className="day-title-wrap";
+ const cardDate=document.createElement("span");cardDate.className="day-card-date";cardDate.textContent=weekDates[d.key];
+ titleWrap.append(title,makeDragonBall(di+1),cardDate);
  head.append(titleWrap,count);card.append(head);
  const body=document.createElement("div");body.className="day-body";
  const p=document.createElement("div");p.className="day-progress";
@@ -448,9 +460,10 @@ schedule.forEach((d,di)=>{
  ov.addEventListener("click",goToDay);
  ov.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();goToDay()}});
  const b=document.createElement("b");b.textContent=d.day.slice(0,3);
+ const dayLabel=document.createElement("div");dayLabel.className="overview-day-title";dayLabel.append(b,makeDragonBall(di+1,true));
  const dateLabel=document.createElement("span");dateLabel.className="overview-date";dateLabel.textContent=weekDates[d.key];
  const s=document.createElement("span");s.id="ov-count-"+d.key;
- ov.append(b,makeDragonBall(di+1,true),dateLabel,s);overview.append(ov);
+ ov.append(dayLabel,dateLabel,s);overview.append(ov);
 });
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(completed))}catch(e){}}
 function update(){
